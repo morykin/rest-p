@@ -41,3 +41,15 @@ if(BUILD_TESTING)
         add_test(NAME logistics_${i} COMMAND test_variant_mine ${i})
     endforeach()
 endif()
+
+add_executable(logistics console/logistics.cpp)
+if(BUILD_TESTING)
+    add_executable(test_series tests/test_series.cpp)
+    foreach(i RANGE 1 36)
+        add_test(NAME comparison_${i} COMMAND test_series ${i})
+    endforeach()
+    add_test(NAME console_example COMMAND logistics
+        "${CMAKE_CURRENT_SOURCE_DIR}/examples/periods.json" --json)
+    set_tests_properties(console_example PROPERTIES
+        PASS_REGULAR_EXPRESSION "best_period\":3")
+endif()

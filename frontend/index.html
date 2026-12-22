@@ -231,6 +231,7 @@
     </header>
     <div class="items">
       <button onclick="loadPreset('calc-ind')"><span class="method-tag post">POST</span>Эффективность логистики</button>
+      <button onclick="loadPreset('compare-ind')"><span class="method-tag post">POST</span>Сравнение периодов</button>
       <button onclick="loadPreset('works-hist-ind')"><span class="method-tag get">GET</span>История по своему варианту</button>
     </div>
   </div>
@@ -355,6 +356,18 @@ const PRESETS = {
       orders: 200, delivered: 190, otif: 180,
       transport: 30000, warehouse: 12000, other: 3000, revenue: 500000
     }, null, 2)
+  },
+  "compare-ind": {
+    method: "POST", url: API + "/works/compare-individual",
+    body: JSON.stringify({
+  "target_otif": 95,
+  "max_cost_pct": 10,
+  "periods": [
+    {"orders":200,"delivered":190,"otif":180,"transport":30000,"warehouse":12000,"other":3000,"revenue":500000},
+    {"orders":100,"delivered":100,"otif":96,"transport":14000,"warehouse":6000,"other":2000,"revenue":200000},
+    {"orders":300,"delivered":294,"otif":288,"transport":39000,"warehouse":18000,"other":3000,"revenue":750000}
+  ]
+}, null, 2)
   },
   "works-hist-ind": {
     method: "GET", url: API + "/works/history-individual?limit=10", body: ""

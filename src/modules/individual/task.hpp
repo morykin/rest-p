@@ -19,17 +19,15 @@ namespace Individual {
     using namespace std;
     using namespace httplib;
 
-    inline void init_routes(Server& svr) {
-
-        // ─── POST /works/calc-individual ────────────────────────────────────
-        svr.Post("/api/v1.1/works/calc-individual", [](const Request& req, Response& res) {
+    template<class Parse, class Validate, class Compute>
+    inline void process(const Request& req, Response& res,
+                        Parse parse, Validate validate, Compute compute) {
             string role, name;
             int uid = Auth::auth(req, role, name);
             if (!uid) { res.status = 401; return; }
 
-            auto in = TaskVariant::parse(req.body);
-
-            string err = TaskVariant::validate(in);
+            const auto in = parse(req.body);
+            const string err = validate(in);
             if (!err.empty()) {
                 JObj o; o.str("error", err);
                 res.status = 400;
@@ -37,9 +35,7 @@ namespace Individual {
                 return;
             }
 
-            auto out = TaskVariant::calculate(in);
-            string result = TaskVariant::to_json(out);
-
+            const string result = TaskVariant::to_json(compute(in));
             if (!db_run("INSERT INTO works (user_id,datetime,input_json,result_json) "
                    "VALUES (?,?,?,?);",
                    {to_string(uid), now_iso(), req.body, result})) {
@@ -48,6 +44,15 @@ namespace Individual {
                 return;
             }
             res.set_content(result, "application/json");
+    }
+
+    inline void init_routes(Server& svr) {
+        using namespace TaskVariant;
+        svr.Post("/api/v1.1/works/calc-individual", [](const Request& req, Response& res) {
+            process(req, res, TaskVariant::parse, TaskVariant::validate, calculate);
+        });
+        svr.Post("/api/v1.1/works/compare-individual", [](const Request& req, Response& res) {
+            process(req, res, parseSeries, validateSeries, comparePeriods);
         });
 
         // ─── GET /works/history-individual ──────────────────────────────────
