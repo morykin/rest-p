@@ -1,9 +1,46 @@
+[![C++ Build and Tests](https://github.com/morykin/rest-p/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/morykin/rest-p/actions/workflows/ci.yml)
+
+# Калькулятор эффективности логистической системы
+
+Учебный модуль C++17 для оценки заказов за один период. Данные относятся к одной группе заказов, сроки исполнения которых уже наступили. Каждый заказ учитывается один раз.
+
+## Сборка и проверка
+
+Нужны CMake (для команд ниже 3.20+), компилятор C++17 и SQLite (Linux: libsqlite3-dev, Windows: winsqlite3.dll или sqlite3.dll).
+
+```sh
+cmake -S . -B build
+cmake --build build --config Debug
+ctest --test-dir build -C Debug --output-on-failure
+```
+
+Запуск на Linux: `./build/rest_server`. Для Visual Studio в PowerShell: `.\build\Debug\rest_server.exe`. Откройте frontend/index.html, выберите «Вход в систему» и нажмите «Отправить». Затем выберите «Эффективность логистики» и отправьте пример. Для просмотра результатов откройте «История по своему варианту». Сервер предназначен для локальной демонстрации.
+
+## POST /api/v1.1/works/calc-individual
+
+Заголовки: `Authorization: Bearer <token>` и `Content-Type: application/json`.
+
+```json
+{"orders":200,"delivered":190,"otif":180,"transport":30000,"warehouse":12000,"other":3000,"revenue":500000}
+```
+
+Все семь полей обязательны. Целые количества: 1 ≤ orders ≤ 1 000 000, 0 ≤ otif ≤ delivered ≤ orders. OTIF — заказы, доставленные одновременно в срок и в полном объёме. Расходы на перевозку, склад и прочие операции неотрицательны, выручка положительна. Каждая сумма в рублях до 10 млрд включительно, до двух знаков после точки. Только обычная десятичная запись без экспоненты, ключи записываются буквально.
+
+```json
+{"total_cost":45000.00,"undelivered":10,"delivered_not_otif":10,"delivery_pct":95.00,"otif_pct":90.00,"cost_pct":9.00,"cost_per_delivery":236.84}
+```
+
+Сумма затрат делится на число доставленных заказов для определения средней стоимости и на выручку для получения доли затрат в процентах. Обе доли выполнения считаются от всех заказов. При нуле доставок стоимость одной доставки равна null. Некорректные данные дают 400, отсутствие действующего токена — 401. GET /api/v1.1/works/history-individual?limit=10 возвращает последние записи пользователя из общей таблицы works, включая демонстрационные расчёты.
+
+Модуль: [variant_mine.hpp](src/modules/individual/variant_mine.hpp). Проверки T01–T48: [test_variant_mine.cpp](tests/test_variant_mine.cpp). Встроенные 20 проверок сервера доступны через GET /api/v1.1/admin/run-tests для admin и owner.
+
+---
 # Описание проекта (REST-API C++ RBAC)
 
 Проект собирается **без внешних зависимостей** (кроме SQLite) и работает
 на Windows, Linux и macOS
 
-[ТЗ для индивидуального выполнения](https://github.com/mal-corp/rest-c/blob/main/src/modules/individual/README.md)
+[ТЗ для индивидуального выполнения](src/modules/individual/README.md)
 
 ---
 
@@ -48,7 +85,8 @@ REST-API/
     │   ├── example/
     │   │   └── stats.hpp                   Демо: статистика (как пример)
     │   └── individual/
-    │       ├── task.hpp                    Каркас индивидуального задания (не трогать)
+    │       ├── task.hpp                    Обработчики расчёта и истории
+    │       ├── variant_mine.hpp            Логистика
     │       ├── variant_roi.hpp             Пример: ROMI/ROAS
     │       └── README.md                   ТЗ-Инструкция к выполнению
     │

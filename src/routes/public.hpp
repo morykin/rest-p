@@ -105,8 +105,8 @@ namespace Public {
             vector<pair<string,bool>> tests = {
                 {"DB handle active",             db != nullptr},
                 {"Users table accessible",       !db_row("SELECT 1 FROM users LIMIT 1;").empty()},
-                {"Logs table accessible",        !db_row("SELECT 1 FROM logs LIMIT 1;").empty()},
-                {"Log write works",              (write_log("INFO","test"), true)},
+                {"Logs table accessible",        !db_row("SELECT COUNT(*) FROM logs;").empty()},
+                {"Log write works",              db_run("INSERT INTO logs (datetime,status,message) VALUES (?,?,?);", {now_iso(),"INFO","test"})},
                 {"Hash not empty",               !h.empty()},
                 {"Verify accepts valid",         verify_password("test", h)},
                 {"Verify rejects invalid",       !verify_password("wrong", h)},

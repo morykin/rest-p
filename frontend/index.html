@@ -230,7 +230,7 @@
       <span>Индивидуальное задание</span><span class="arrow">▶</span>
     </header>
     <div class="items">
-      <button onclick="loadPreset('calc-ind')"><span class="method-tag post">POST</span>Расчёт по своему варианту</button>
+      <button onclick="loadPreset('calc-ind')"><span class="method-tag post">POST</span>Эффективность логистики</button>
       <button onclick="loadPreset('works-hist-ind')"><span class="method-tag get">GET</span>История по своему варианту</button>
     </div>
   </div>
@@ -352,11 +352,8 @@ const PRESETS = {
   "calc-ind": {
     method: "POST", url: API + "/works/calc-individual",
     body: JSON.stringify({
-      marketing_spend: 10000.0,
-      attributed_revenue: 25000.0,
-      agency_fee: 1500.0,
-      production_cost: 500.0,
-      period_days: 30
+      orders: 200, delivered: 190, otif: 180,
+      transport: 30000, warehouse: 12000, other: 3000, revenue: 500000
     }, null, 2)
   },
   "works-hist-ind": {
